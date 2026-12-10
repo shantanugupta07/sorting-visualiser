@@ -1,28 +1,210 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sorting Visualizer</title>
+    <meta name="description" content="Interactive sorting algorithm visualizer with real-time metrics, complexity analysis, and customizable array distributions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <h1>Sorting Visualizer</h1>
-    <div id="array-container"></div>
-    <div id="controls">
-        <button onclick="generateArray()">Generate New Array</button>
-        <button onclick="sortArray()">Sort</button>
-        <select id="algorithm-select">
-            <option value="bubble">Bubble Sort</option>
-            <option value="selection">Selection Sort</option>
-            <option value="insertion">Insertion Sort</option>
-            <option value="quick">Quick Sort</option>
-            <option value="merge">Merge Sort</option>
-        </select>
-        <label for="speed">Speed: </label>
-        <input type="range" id="speed" name="speed" min="1" max="100" value="50" onchange="updateSpeed()">
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div>
+                    <h1>Sorting Visualizer</h1>
+                    <p class="subtitle">Interactive Algorithm Explorer</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="status-pill" id="status-pill" data-state="idle" role="status" aria-live="polite">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Ready</span>
+                </div>
+
+                <button class="icon-btn" id="sound-toggle" type="button" title="Toggle sound effects" aria-label="Toggle sound effects" aria-pressed="false">
+                    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                </button>
+
+                <button class="icon-btn" id="theme-toggle" type="button" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <section class="panel controls-panel" aria-label="Sorting controls">
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="algorithm-select">Algorithm</label>
+                    <div class="select-wrapper">
+                        <select id="algorithm-select">
+                            <option value="bubble">Bubble Sort</option>
+                            <option value="selection">Selection Sort</option>
+                            <option value="insertion">Insertion Sort</option>
+                            <option value="merge">Merge Sort</option>
+                            <option value="quick" selected>Quick Sort</option>
+                            <option value="heap">Heap Sort</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="distribution-select">Distribution</label>
+                    <div class="select-wrapper">
+                        <select id="distribution-select">
+                            <option value="random" selected>Random</option>
+                            <option value="nearly-sorted">Nearly Sorted</option>
+                            <option value="reversed">Reversed</option>
+                            <option value="few-unique">Few Unique</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group slider-group">
+                    <div class="label-row">
+                        <label for="array-size">Array Size</label>
+                        <span class="value-badge" id="size-value">45</span>
+                    </div>
+                    <input type="range" id="array-size" min="10" max="120" value="45">
+                </div>
+
+                <div class="control-group slider-group">
+                    <div class="label-row">
+                        <label for="speed">Speed</label>
+                        <span class="value-badge" id="speed-value">65%</span>
+                    </div>
+                    <input type="range" id="speed" min="1" max="100" value="65">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" id="sort-btn" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                        </svg>
+                        <span id="sort-btn-label">Sort</span>
+                    </button>
+
+                    <button class="btn btn-secondary" id="generate-btn" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        <span>New Array</span>
+                    </button>
+
+                    <button class="btn btn-ghost" id="stop-btn" type="button" disabled title="Stop and reset">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                        </svg>
+                        <span>Stop</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <main class="stage-section">
+            <div class="panel stage-panel">
+                <div class="stage-header">
+                    <div class="legend" aria-label="Color legend">
+                        <span class="legend-item"><i class="swatch swatch-default"></i>Unsorted</span>
+                        <span class="legend-item"><i class="swatch swatch-comparing"></i>Comparing</span>
+                        <span class="legend-item"><i class="swatch swatch-swapping"></i>Swapping / Writing</span>
+                        <span class="legend-item"><i class="swatch swatch-pivot"></i>Pivot / Key</span>
+                        <span class="legend-item"><i class="swatch swatch-sorted"></i>Sorted</span>
+                    </div>
+                    <span class="shortcut-hint">Space: Start / Pause &middot; R: New Array</span>
+                </div>
+
+                <div id="array-container" aria-label="Sorting visualization bars"></div>
+            </div>
+        </main>
+
+        <section class="info-grid" aria-label="Metrics and algorithm details">
+            <div class="panel metrics-panel">
+                <h2 class="panel-title">Live Metrics</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <span class="metric-label">Comparisons</span>
+                        <span class="metric-value" id="metric-comparisons">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Swaps / Writes</span>
+                        <span class="metric-value" id="metric-swaps">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Array Accesses</span>
+                        <span class="metric-value" id="metric-accesses">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">Elapsed Time</span>
+                        <span class="metric-value" id="metric-time">0.00s</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel algo-panel">
+                <div class="algo-header">
+                    <h2 class="panel-title" id="algo-name">Quick Sort</h2>
+                    <span class="stability-badge" id="algo-stability">Unstable</span>
+                </div>
+                <p class="algo-description" id="algo-description">
+                    Picks a pivot element and partitions the array into elements smaller and larger than the pivot, recursively sorting each partition in place.
+                </p>
+                <div class="complexity-row">
+                    <div class="complexity-item">
+                        <span class="complexity-label">Best</span>
+                        <code id="complexity-best">O(n log n)</code>
+                    </div>
+                    <div class="complexity-item">
+                        <span class="complexity-label">Average</span>
+                        <code id="complexity-avg">O(n log n)</code>
+                    </div>
+                    <div class="complexity-item">
+                        <span class="complexity-label">Worst</span>
+                        <code id="complexity-worst">O(n²)</code>
+                    </div>
+                    <div class="complexity-item">
+                        <span class="complexity-label">Space</span>
+                        <code id="complexity-space">O(log n)</code>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>
